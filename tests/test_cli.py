@@ -15,6 +15,7 @@ from cvp_cli.live import ProbeError
 from cvp_cli.pack import PackError, parse_json
 from cvp_cli.preflight import ORIGIN, PREFLIGHT_CONTRACT, RECEIPT_CONTRACT, pinned_binding
 from cvp_cli.reference import CelsiusKelvinReference, PsiBarReference
+from cvp_cli.uuce import UuceError, convert_units
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 UUCE_PIN = "9bbb69129e989fa90326650a8d07526b65e272446c3efb4b98c581b3990ca967"
@@ -56,11 +57,13 @@ class VerifyTest(unittest.TestCase):
         cases = json.loads((self.root / "cases.json").read_bytes())["cases"]
         case = cases[0]
         release = Path(self.temp.name) / "trusted-release.json"
+        default_policy = json.loads((EXAMPLES.parent / "cvp_cli/uuce-agent-policy-1.2.0.json").read_bytes())
+        trusted = default_policy["binding"]
         release.write_text(json.dumps({
             "format": "calculatorx-cvp-replay-releases-v1",
             "packs": [{
                 **{key: manifest[key] for key in ("capability_id", "calculation_version", "revision", "profile")},
-                "manifest_sha256": UUCE_PIN, "cvp_verification_revision": "review-1", "cvp_core_sha256": "a" * 64,
+                "manifest_sha256": UUCE_PIN, "cvp_verification_revision": trusted["verification_revision"], "cvp_core_sha256": trusted["cvp_core_sha256"],
             }],
         }), encoding="utf-8")
         binding = pinned_binding(release, manifest, UUCE_PIN)
@@ -73,7 +76,8 @@ class VerifyTest(unittest.TestCase):
             "expires_at": stamp(now + timedelta(days=7, hours=-1)),
         }
         reply = {
-            "contract": PREFLIGHT_CONTRACT, "policy_version": "1.0.0", "decision": "ALLOW", "code": "IN_POLICY",
+            "contract": PREFLIGHT_CONTRACT, "policy_version": "1.2.0",
+            "policy_sha256": default_policy["policy_sha256"], "decision": "ALLOW", "code": "IN_POLICY",
             "receipt": receipt, "execute": {"method": "POST", "path": "/api/v1/units/convert",
                                             "body": {"calculation_version": "0.1.1", "inputs": case["inputs"]}},
         }
@@ -94,6 +98,8 @@ class VerifyTest(unittest.TestCase):
     def test_production_preflight_fails_closed(self):
         options, _, receipt, reply = self.production_fixture()
         for changed_receipt, changed_reply, decision in (
+            ({**receipt, "verification_status": "FAILED"}, reply, "UNAVAILABLE"),
+            ({**receipt, "production_freshness": "STALE"}, reply, "UNAVAILABLE"),
             ({**receipt, "binding": {**receipt["binding"], "cvp_core_sha256": "c" * 64}}, reply, "UNAVAILABLE"),
             ({**receipt, "checked_at": "2000-01-01T00:00:00.000Z",
               "expires_at": "2000-01-08T00:00:00.000Z"}, reply, "UNAVAILABLE"),
@@ -118,6 +124,123 @@ class VerifyTest(unittest.TestCase):
             code, report = self.verify(UUCE_PIN, *options)
         self.assertEqual(code, 2, report)
         self.assertIn("CVP binding differs", report["live_probe"]["cases"][0]["detail"])
+
+    def test_sdk_requires_context_and_preserves_rate_limit_details(self):
+        _, case, receipt, reply = self.production_fixture()
+        pins = receipt["binding"]
+        with patch("cvp_cli.uuce.approve") as approve:
+            with self.assertRaises(UuceError) as error:
+                convert_units(case["inputs"], binding=pins, use_case="")
+            self.assertEqual(error.exception.decision, "NEED_CONTEXT")
+            approve.assert_not_called()
+        with patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, reply)]), \
+                patch("cvp_cli.uuce.request_json", side_effect=ProbeError("rate limited", status=429, retry_after="7")):
+            with self.assertRaises(UuceError) as error:
+                convert_units(case["inputs"], binding=pins, use_case="standalone_low_risk")
+        self.assertEqual((error.exception.code, error.exception.retry_after), ("RATE_LIMITED", "7"))
+
+    def test_sdk_propagates_denial_without_converting(self):
+        _, case, receipt, reply = self.production_fixture()
+        denied = {**reply, "decision": "DENY", "code": "CONVERSION_OUTSIDE_POLICY"}
+        with patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, denied)]), \
+                patch("cvp_cli.uuce.request_json") as execute:
+            with self.assertRaises(UuceError) as error:
+                convert_units(case["inputs"], binding=receipt["binding"], use_case="standalone_low_risk")
+            execute.assert_not_called()
+        self.assertEqual((error.exception.decision, error.exception.code), ("DENY", "CONVERSION_OUTSIDE_POLICY"))
+
+    def test_default_sdk_checks_new_quantity_roles_and_exact_results(self):
+        _, case, receipt, approval = self.production_fixture()
+        binding = receipt["binding"]
+        for kind, role, source, target, numerator, denominator, power, value in (
+            ("mass", "scalar", "cx:kg", "cx:g", "2000", "1", 0, 2000),
+            ("temperature", "point", "cx:K", "cx:degC", "-5423", "20", 0, -271.15),
+            ("temperature", "interval", "cx:K", "cx:degC", "2", "1", 0, 2),
+            ("angular_velocity", "scalar", "cx:rpm", "cx:rad_s", "1", "15", 1, 0.20943951023931956),
+        ):
+            inputs = {
+                **case["inputs"], "value": "2", "quantity_kind": kind, "role": role,
+                "from_unit_id": source, "to_unit_id": target,
+            }
+            envelope = {"calculation_version": "0.1.1", "inputs": inputs}
+            gate = {**approval, "execute": {**approval["execute"], "body": envelope}}
+            exact = {"numerator": numerator, "denominator": denominator, "pi_power": power}
+            response = {
+                "status": "success", "capability_id": "units.convert", "calculation_version": "0.1.1",
+                "verification": {
+                    "cvp": "verified", "calculation_version": "0.1.1",
+                    "verification_revision": binding["verification_revision"],
+                    "evidence_digest": binding["cvp_core_sha256"],
+                    "execution_projection_sha256": binding["execution_projection_sha256"],
+                },
+                "result": {
+                    "exact": exact, "decimal": str(value), "binary64": value, "binary64_status": "finite",
+                    "numerical_policy": binding["numerical_policy"],
+                    "input": {"value": "2", "quantity_kind": kind, "role": role},
+                    "from": {"unit_id": source}, "to": {"unit_id": target},
+                    "snapshot": {
+                        "version": binding["registry_version"], "content_digest": binding["definition_sha256"],
+                        "execution_projection_sha256": binding["execution_projection_sha256"],
+                        "integrity_manifest_sha256": binding["integrity_manifest_sha256"],
+                    },
+                },
+            }
+            preflight = patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, gate)])
+            execute = patch("cvp_cli.uuce.request_json", return_value=(200, response))
+            with self.subTest(kind=kind, role=role), preflight as request, execute:
+                converted = convert_units(inputs, binding=binding, use_case="standalone_low_risk")
+                self.assertEqual(request.call_args.kwargs["body"]["policy_version"], "1.2.0")
+                self.assertEqual(converted["result"]["exact"], exact)
+
+    def test_explicit_legacy_policy_keeps_the_original_contract(self):
+        _, case, receipt, reply = self.production_fixture()
+        legacy = json.loads((EXAMPLES.parent / "releases/uuce-agent-policy-1.0.0.json").read_bytes())
+        reply.pop("policy_sha256")
+        reply.update(policy_version="1.0.0", decision="DENY", code="CONVERSION_OUTSIDE_POLICY")
+        preflight = patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, reply)])
+        mass = {**case["inputs"], "from_unit_id": "cx:kg", "to_unit_id": "cx:g", "quantity_kind": "mass"}
+        with preflight as request, patch("cvp_cli.uuce.request_json") as execute:
+            with self.assertRaises(UuceError) as error:
+                convert_units(mass, binding=receipt["binding"], use_case="standalone_low_risk", policy=legacy)
+        self.assertEqual(error.exception.code, "CONVERSION_OUTSIDE_POLICY")
+        self.assertEqual(request.call_args.kwargs["body"]["policy_version"], "1.0.0")
+        self.assertNotIn("policy_sha256", request.call_args.kwargs["body"])
+        execute.assert_not_called()
+
+    def test_expanded_policy_pins_gate_both_cli_and_sdk(self):
+        options, case, receipt, reply = self.production_fixture()
+        policy = json.loads((EXAMPLES.parent / "releases/uuce-agent-policy-1.1.0.json").read_bytes())
+        policy["binding"] = receipt["binding"]
+        digest = policy["policy_sha256"]
+        expanded_reply = {**reply, "policy_version": "1.1.0", "policy_sha256": digest}
+        policy_file = Path(options[options.index("--release-record") + 1]).with_name("policy.json")
+        policy_file.write_text(json.dumps(policy), encoding="utf-8")
+        with patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, expanded_reply)]) as request, \
+                patch("cvp_cli.__main__.observe", return_value=case["expected"]):
+            code, report = self.verify(UUCE_PIN, *options, "--agent-policy", policy_file)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(request.call_args.kwargs["body"]["policy_sha256"], digest)
+        self.assertEqual(report["live_probe"]["cases"][0]["production_preflight"]["policy_sha256"], digest)
+        mass = {**case["inputs"], "from_unit_id": "cx:kg", "to_unit_id": "cx:g", "quantity_kind": "mass"}
+        approved_mass = {**expanded_reply, "execute": {
+            **expanded_reply["execute"], "body": {"calculation_version": "0.1.1", "inputs": mass},
+        }}
+        sdk = {"binding": receipt["binding"], "use_case": "standalone_low_risk", "policy": policy}
+        with patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, approved_mass)]), \
+                patch("cvp_cli.uuce.request_json", return_value=(200, {})) as execute, \
+                patch("cvp_cli.uuce.check_uuce_result", return_value={"decimal": "2e3"}):
+            converted = convert_units(mass, **sdk)
+        execute.assert_called_once()
+        self.assertEqual(converted["production_preflight"]["policy_version"], "1.1.0")
+        for bad_policy, bad_reply, message in (
+            ({**policy, "groups": {"mass": ["cx:kg", "cx:g"]}}, approved_mass, "scope does not match"),
+            (policy, {**approved_mass, "policy_sha256": "0" * 64}, "policy pins differ"),
+        ):
+            with patch("cvp_cli.preflight.request_json", side_effect=[(200, receipt), (200, bad_reply)]), \
+                    patch("cvp_cli.uuce.request_json") as execute:
+                with self.assertRaisesRegex(UuceError, message):
+                    convert_units(mass, **{**sdk, "policy": bad_policy})
+                execute.assert_not_called()
 
     def test_examples_replay_offline(self):
         with patch("cvp_cli.__main__.observe") as live:

@@ -1,6 +1,6 @@
 {
   "format": "calculatorx-cvp-replay-releases-v1",
-  "cli_repository": "https://github.com/CalculatorX-AI/cvp-cli",
+  "cli_repository": "https://github.com/CVPDEV/cvp-cli",
   "packs": [
     {
       "capability_id": "units.convert",

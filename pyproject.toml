@@ -4,15 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cvp-replay-cli"
-version = "0.2.0"
-description = "Independent verifier for versioned CVP replay evidence"
+version = "0.3.0"
+description = "CVP replay verifier and UUCE preflight client for low-risk unit conversions"
 requires-python = ">=3.9"
 readme = "README.md"
 license = {file = "LICENSE"}
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/CVPDEV/cvp-cli"
+Documentation = "https://www.calculatorx.com/developers/units#agent-quickstart"
 
 [project.scripts]
 cvp = "cvp_cli.__main__:main"
 
 [tool.setuptools]
 packages = ["cvp_cli"]
+
+[tool.setuptools.package-data]
+cvp_cli = ["uuce-agent-policy-1.2.0.json", "uuce-reference-policy-1.0.0.json"]
