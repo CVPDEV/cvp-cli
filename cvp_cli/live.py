@@ -8,6 +8,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from . import __version__
 from .pack import PackError, parse_json, require
 from .reference import rejected
 
@@ -43,7 +44,7 @@ def origin_url(value):
 
 def request_json(url, *, body=None, statuses=(200,), version=None, sha256=None):
     limit = 4 * 1024 * 1024 if sha256 else MAX_RESPONSE_BYTES
-    headers = {"Accept": "application/json", "User-Agent": "cvp-replay-cli/0.1"}
+    headers = {"Accept": "application/json", "User-Agent": f"cvp-replay-cli/{__version__}"}
     if body is not None:
         headers["Content-Type"] = "application/json"
     if version is not None:
