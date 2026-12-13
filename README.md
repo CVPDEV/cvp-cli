@@ -6,7 +6,7 @@ listed cases using the installed [profiles](PROTOCOL.md). Live HTTPS comparison
 is optional. Neither a CalculatorX account nor the production engine is required
 for offline verification.
 
-Version 0.6.0 contains the verifier, public examples and replay release pins.
+Version 0.6.1 contains the verifier, public examples and replay release pins.
 The UUCE conversion clients, expression adapters, native libraries and benchmark
 now live in [CalculatorX-AI/uuce](https://github.com/CalculatorX-AI/uuce).
 For application conversions install the standalone UUCE Agent package and change
@@ -44,6 +44,23 @@ UUCE calculation version 0.1.1 adds decimal-text replay for Celsius/Kelvin and p
 The [release records](releases/) preserve the SHA-256 pins in this repository
 so they can be obtained separately from the pack downloads. The UUCE packs
 use the existing `uuce-v1` profile.
+
+## Expression reference sample
+
+The 0.6.1 source checkout includes [20 expression cases](examples/expressions).
+They cover exact conversions in both directions for length, pressure, temperature
+readings and temperature differences. Run both verifiers from this checkout.
+
+```sh
+python3 -m cvp_cli verify examples/expressions --manifest-sha256 b987ba7f12a5223b1cb9baf74f5740eac6153cb1df2b8b17ba61919cdf24d8fd
+node scripts/verify_expression_sample.mjs
+```
+
+The Python verifier supports the optional `--live https://www.calculatorx.com`
+comparison. The second implementation uses Node.js integer arithmetic and
+accepts only this pinned example. Both implementations are maintained here.
+Neither establishes an external audit or coverage of arbitrary expressions.
+The v0.6.0 CLI predates this profile.
 
 ## What the report means
 

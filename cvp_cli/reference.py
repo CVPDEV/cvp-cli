@@ -6,6 +6,7 @@ import struct
 from decimal import Context, Decimal, ROUND_HALF_EVEN
 from fractions import Fraction
 
+from .expression import ExpressionReference
 from .pack import SHA256, PackError, object_fields, require, valid_text
 
 DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?\Z")
@@ -275,6 +276,7 @@ class PercentageReference:
 
 
 PROFILES = {
+    "uuce-expression-reference-v1": ExpressionReference,
     "uuce-v1": UuceReference,
     "celsius-kelvin-v1": CelsiusKelvinReference,
     "psi-bar-v1": PsiBarReference,

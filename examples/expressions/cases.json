@@ -1,0 +1,384 @@
+{
+  "cases": [
+    {
+      "id": "case-1",
+      "inputs": {
+        "from": "cx:km",
+        "to": "cx:m",
+        "value": "1.25",
+        "quantity_kind": "length",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "1250",
+          "denominator": "1",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "One kilometre is exactly 1000 metres."
+    },
+    {
+      "id": "case-2",
+      "inputs": {
+        "from": "cx:m",
+        "to": "cx:km",
+        "value": "2",
+        "quantity_kind": "length",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "1",
+          "denominator": "500",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "One kilometre is exactly 1000 metres."
+    },
+    {
+      "id": "case-3",
+      "inputs": {
+        "from": "cx:mPa",
+        "to": "cx:Pa",
+        "value": "1.25",
+        "quantity_kind": "pressure",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "1",
+          "denominator": "800",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "One millipascal is exactly one thousandth of a pascal."
+    },
+    {
+      "id": "case-4",
+      "inputs": {
+        "from": "cx:Pa",
+        "to": "cx:mPa",
+        "value": "2",
+        "quantity_kind": "pressure",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "2000",
+          "denominator": "1",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "One millipascal is exactly one thousandth of a pascal."
+    },
+    {
+      "id": "case-5",
+      "inputs": {
+        "from": "cx:Torr",
+        "to": "cx:Pa",
+        "value": "1.25",
+        "quantity_kind": "pressure",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "101325",
+          "denominator": "608",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "One torr is one standard atmosphere (101325 Pa) divided by 760."
+    },
+    {
+      "id": "case-6",
+      "inputs": {
+        "from": "cx:Pa",
+        "to": "cx:Torr",
+        "value": "2",
+        "quantity_kind": "pressure",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "304",
+          "denominator": "20265",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "One torr is one standard atmosphere (101325 Pa) divided by 760."
+    },
+    {
+      "id": "case-7",
+      "inputs": {
+        "from": "cx:ly",
+        "to": "cx:m",
+        "value": "1.25",
+        "quantity_kind": "length",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "11825913090726000",
+          "denominator": "1",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "A Julian year contains 31557600 seconds. Light travels 299792458 metres per second in vacuum."
+    },
+    {
+      "id": "case-8",
+      "inputs": {
+        "from": "cx:m",
+        "to": "cx:ly",
+        "value": "2",
+        "quantity_kind": "length",
+        "role": "scalar"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "1",
+          "denominator": "4730365236290400",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "A Julian year contains 31557600 seconds. Light travels 299792458 metres per second in vacuum."
+    },
+    {
+      "id": "case-9",
+      "inputs": {
+        "from": "cx:degC",
+        "to": "cx:K",
+        "value": "32",
+        "quantity_kind": "temperature",
+        "role": "point"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "6103",
+          "denominator": "20",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Add 273.15 only for readings."
+    },
+    {
+      "id": "case-10",
+      "inputs": {
+        "from": "cx:K",
+        "to": "cx:degC",
+        "value": "0.5",
+        "quantity_kind": "temperature",
+        "role": "point"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "-5453",
+          "denominator": "20",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Invert the forward rule. Add 273.15 only for readings."
+    },
+    {
+      "id": "case-11",
+      "inputs": {
+        "from": "cx:degC",
+        "to": "cx:K",
+        "value": "32",
+        "quantity_kind": "temperature",
+        "role": "interval"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "32",
+          "denominator": "1",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Add 273.15 only for readings."
+    },
+    {
+      "id": "case-12",
+      "inputs": {
+        "from": "cx:K",
+        "to": "cx:degC",
+        "value": "0.5",
+        "quantity_kind": "temperature",
+        "role": "interval"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "1",
+          "denominator": "2",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Invert the forward rule. Add 273.15 only for readings."
+    },
+    {
+      "id": "case-13",
+      "inputs": {
+        "from": "cx:degF",
+        "to": "cx:K",
+        "value": "32",
+        "quantity_kind": "temperature",
+        "role": "point"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "5463",
+          "denominator": "20",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Add 459.67 only for readings, then scale by 5/9."
+    },
+    {
+      "id": "case-14",
+      "inputs": {
+        "from": "cx:K",
+        "to": "cx:degF",
+        "value": "0.5",
+        "quantity_kind": "temperature",
+        "role": "point"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "-45877",
+          "denominator": "100",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Invert the forward rule. Add 459.67 only for readings, then scale by 5/9."
+    },
+    {
+      "id": "case-15",
+      "inputs": {
+        "from": "cx:degF",
+        "to": "cx:K",
+        "value": "32",
+        "quantity_kind": "temperature",
+        "role": "interval"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "160",
+          "denominator": "9",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Add 459.67 only for readings, then scale by 5/9."
+    },
+    {
+      "id": "case-16",
+      "inputs": {
+        "from": "cx:K",
+        "to": "cx:degF",
+        "value": "0.5",
+        "quantity_kind": "temperature",
+        "role": "interval"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "9",
+          "denominator": "10",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Invert the forward rule. Add 459.67 only for readings, then scale by 5/9."
+    },
+    {
+      "id": "case-17",
+      "inputs": {
+        "from": "cx:mK",
+        "to": "cx:K",
+        "value": "32",
+        "quantity_kind": "temperature",
+        "role": "point"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "4",
+          "denominator": "125",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Divide by 1000."
+    },
+    {
+      "id": "case-18",
+      "inputs": {
+        "from": "cx:K",
+        "to": "cx:mK",
+        "value": "0.5",
+        "quantity_kind": "temperature",
+        "role": "point"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "500",
+          "denominator": "1",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Invert the forward rule. Divide by 1000."
+    },
+    {
+      "id": "case-19",
+      "inputs": {
+        "from": "cx:mK",
+        "to": "cx:K",
+        "value": "32",
+        "quantity_kind": "temperature",
+        "role": "interval"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "4",
+          "denominator": "125",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Divide by 1000."
+    },
+    {
+      "id": "case-20",
+      "inputs": {
+        "from": "cx:K",
+        "to": "cx:mK",
+        "value": "0.5",
+        "quantity_kind": "temperature",
+        "role": "interval"
+      },
+      "expected": {
+        "exact": {
+          "numerator": "500",
+          "denominator": "1",
+          "pi_power": 0
+        }
+      },
+      "source": "UUCE expression reference release 0.3.0-preview.486",
+      "derivation": "Invert the forward rule. Divide by 1000."
+    }
+  ]
+}

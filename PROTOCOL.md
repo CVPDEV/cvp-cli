@@ -62,6 +62,16 @@ final binary64 rounding. The verifier compares binary64 bits or a structured
 error. Optional live comparison pins the calculator version and compares the
 listed result or error at its REST endpoint.
 
+**`uuce-expression-reference-v1`** covers selected direct and inverse
+`units.expressions@0.1.1` reference requests at snapshot `0.3.0-preview.486`.
+The bindings pin the registry content, runtime scope, coverage and execution
+artifact. The independent reference table covers km, ly, mPa, Torr, degC,
+degF and mK. Each input supplies the two stable IDs, a nonnegative plain
+decimal string and explicit quantity kind and role. Temperature points
+apply offsets. Intervals use scales alone. The comparison projection is
+the reduced signed numerator, positive denominator and zero pi exponent.
+Live comparison also checks the request echo, coverage hash and snapshot.
+
 **`percentage-v1`** supports `math.percentage@1.2.0`. Bindings are empty.
 The initial profile covers the canonical `of`, `is-what` and `of-what` modes
 with decimal-string inputs. It interprets each accepted input as binary64,
